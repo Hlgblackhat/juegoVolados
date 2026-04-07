@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Simulador interactivo de estrategias de apuesta para el juego del volado (cara o sello). Analiza apuesta fija, martingala y estrategia mixta.">
+  <title>Simulador del Volado — Estrategias de Apuesta</title>
+  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
+</head>
+<body>
+  <div id="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header__icon">🪙</div>
+      <h1 class="header__title">Simulador del Volado</h1>
+      <p class="header__subtitle">Analiza estrategias de apuesta · 100 Corridas</p>
+    </header>
+
+    <!-- ============ MENU SECTION ============ -->
+    <section id="menu-section">
+
+      <!-- Strategy Selection -->
+      <div class="card">
+        <div class="card__title">Selecciona una Estrategia</div>
+        <div class="strategies">
+          <button class="strategy-btn" data-strategy="1" id="strategy-1">
+            <div class="strategy-btn__icon">🎯</div>
+            <div class="strategy-btn__name">Apuesta Fija</div>
+            <div class="strategy-btn__desc">Siempre apuestas 10 unidades. Riesgo bajo, crecimiento lento.</div>
+          </button>
+          <button class="strategy-btn" data-strategy="2" id="strategy-2">
+            <div class="strategy-btn__icon">🔥</div>
+            <div class="strategy-btn__name">Martingala</div>
+            <div class="strategy-btn__desc">Duplicas tras perder, mantienes tras ganar. Riesgo alto.</div>
+          </button>
+          <button class="strategy-btn" data-strategy="3" id="strategy-3">
+            <div class="strategy-btn__icon">⚖️</div>
+            <div class="strategy-btn__name">Mixta</div>
+            <div class="strategy-btn__desc">Duplica al perder, regresa a 10 al ganar. Equilibrio.</div>
+          </button>
+        </div>
+        <button class="start-btn" id="start-btn" disabled>Iniciar Simulación</button>
+      </div>
+
+      <!-- Info -->
+      <div class="card">
+        <div class="card__title">Parámetros del Sistema</div>
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-box__label">Capital</div>
+            <div class="stat-box__value" style="color: var(--gold);">30</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box__label">Apuesta</div>
+            <div class="stat-box__value" style="color: var(--blue);">10</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box__label">Meta</div>
+            <div class="stat-box__value" style="color: var(--green);">≥60</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box__label">Corridas</div>
+            <div class="stat-box__value" style="color: var(--purple);">100</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SIMULATION SECTION ============ -->
+    <section id="sim-section" class="sim-panel">
+
+      <!-- Strategy badge -->
+      <div style="text-align: center;">
+        <span class="strategy-badge" id="current-strategy-badge">🎯 Apuesta Fija</span>
+      </div>
+
+      <!-- Global Stats (across corridas) -->
+      <div class="stats-row">
+        <div class="stat-box stat-box--round" id="stat-corrida">
+          <div class="stat-box__label">Corrida</div>
+          <div class="stat-box__value" id="display-corrida">0 / 100</div>
+        </div>
+        <div class="stat-box stat-box--wins" id="stat-ganadas">
+          <div class="stat-box__label">Ganadas</div>
+          <div class="stat-box__value" id="display-ganadas">0</div>
+        </div>
+        <div class="stat-box stat-box--losses" id="stat-perdidas">
+          <div class="stat-box__label">Perdidas</div>
+          <div class="stat-box__value" id="display-perdidas">0</div>
+        </div>
+        <div class="stat-box stat-box--capital" id="stat-promedio">
+          <div class="stat-box__label">Cap. Promedio</div>
+          <div class="stat-box__value" id="display-promedio">--</div>
+        </div>
+      </div>
+
+      <!-- Coin flip area -->
+      <div class="card">
+        <!-- Inner corrida stats -->
+        <div class="corrida-inner" id="corrida-inner">
+          <div class="corrida-inner__item">
+            <span class="corrida-inner__label">Lanzamiento</span>
+            <span class="corrida-inner__value" id="display-lanzamiento">0</span>
+          </div>
+          <div class="corrida-inner__item">
+            <span class="corrida-inner__label">Capital</span>
+            <span class="corrida-inner__value corrida-inner__value--gold" id="display-capital">30</span>
+          </div>
+          <div class="corrida-inner__item">
+            <span class="corrida-inner__label">Apuesta</span>
+            <span class="corrida-inner__value" id="display-apuesta">10</span>
+          </div>
+        </div>
+
+        <div class="coin-area">
+          <div class="coin-container">
+            <div class="coin" id="coin">
+              <div class="coin__face coin__face--cara">
+                👑
+                <span class="coin__face-label">Cara</span>
+              </div>
+              <div class="coin__face coin__face--sello">
+                🦅
+                <span class="coin__face-label">Sello</span>
+              </div>
+            </div>
+          </div>
+          <div class="coin-result" id="coin-result">Lanza la moneda</div>
+        </div>
+
+        <!-- Action Buttons (during corrida) -->
+        <div class="action-buttons" id="action-buttons">
+          <button class="btn btn--primary" id="btn-lanzar">
+            🪙 Lanzar
+          </button>
+          <button class="btn btn--auto" id="btn-auto">
+            ⚡ Auto 100
+          </button>
+          <button class="btn btn--danger" id="btn-abandon">
+            ✕ Abandonar
+          </button>
+        </div>
+
+        <!-- Corrida End Dialog (between corridas) -->
+        <div class="corrida-end-dialog" id="corrida-end-dialog">
+          <div class="corrida-end-dialog__message" id="corrida-end-message"></div>
+          <div class="corrida-end-dialog__info" id="corrida-end-info"></div>
+          <div class="corrida-end-dialog__buttons">
+            <button class="btn btn--primary" id="btn-continue">✓ Sí, Siguiente Corrida</button>
+            <button class="btn btn--auto" id="btn-auto-remaining">⚡ Auto Restantes</button>
+            <button class="btn btn--danger" id="btn-stop">✕ No, Ver Resultados</button>
+          </div>
+        </div>
+
+        <!-- Stop condition message -->
+        <div class="message-bar" id="message-bar"></div>
+      </div>
+
+      <!-- Chart -->
+      <div class="card">
+        <div class="card__title">Evolución del Capital — Última Corrida</div>
+        <div class="chart-wrapper">
+          <canvas id="chart-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="card">
+        <div class="card__title">Historial de Corridas</div>
+        <div class="history-log" id="history-log">
+          <!-- Entries added dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESULTS SECTION ============ -->
+    <section id="results-section" class="results-panel">
+
+      <div class="card">
+        <div class="card__title">Resultados Finales — 100 Corridas</div>
+
+        <div class="results-grid">
+          <div class="result-item result-item--neutral">
+            <div class="result-item__label">Corridas Ejecutadas</div>
+            <div class="result-item__value" id="res-rounds">0</div>
+          </div>
+          <div class="result-item result-item--success">
+            <div class="result-item__label">Corridas Ganadas</div>
+            <div class="result-item__value" id="res-wins">0</div>
+          </div>
+          <div class="result-item result-item--failure">
+            <div class="result-item__label">Corridas Perdidas</div>
+            <div class="result-item__value" id="res-losses">0</div>
+          </div>
+          <div class="result-item result-item--info">
+            <div class="result-item__label">Capital Promedio Final</div>
+            <div class="result-item__value" id="res-capital">0</div>
+          </div>
+          <div class="result-item result-item--success">
+            <div class="result-item__label">Prob. Experimental Éxito</div>
+            <div class="result-item__value" id="res-prob-win">0%</div>
+          </div>
+          <div class="result-item result-item--failure">
+            <div class="result-item__label">Prob. Experimental Fracaso</div>
+            <div class="result-item__value" id="res-prob-loss">0%</div>
+          </div>
+        </div>
+
+        <div class="result-verdict" id="result-verdict"></div>
+
+        <div class="results-actions">
+          <button class="btn btn--export" id="btn-export">📊 Exportar a Excel</button>
+          <button class="restart-btn" id="btn-restart">🔄 Nueva Simulación</button>
+        </div>
+      </div>
+
+      <!-- Final chart -->
+      <div class="card">
+        <div class="card__title">Capital Final por Corrida</div>
+        <div class="chart-wrapper chart-wrapper--tall">
+          <canvas id="chart-canvas-final"></canvas>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="app.js?v=4"></script>
+</body>
+</html>
